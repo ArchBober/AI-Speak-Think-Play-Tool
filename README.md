@@ -91,6 +91,7 @@ cd AI-Speak-Think-Play-Tool
 ```
 ### Install dependencies with uv (recommended)
 ```bash
+python -m pip install --upgrade uv
 uv venv
 source .venv/bin/activate # on windows can be different
 uv sync   # reads pyproject.toml
