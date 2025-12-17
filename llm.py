@@ -1,9 +1,9 @@
 from google import genai
 from google.genai import types
 
-from config import LLM_MODEL, LLM_PROMPT, LLM_INPUT_TOKEN_PRICE, LLM_OUTPUT_TOKEN_PRICE
+from config import LLM_MODEL, LLM_INPUT_TOKEN_PRICE, LLM_OUTPUT_TOKEN_PRICE
 
-def llm(client: genai.Client, input_content: str, verbose: bool = False) -> str:
+def llm(client: genai.Client, input_content: str, verbose: bool = False, prompt: str = "") -> str:
     try:
         if verbose:
             print(f"Setting LLM client with model and getting response ({LLM_MODEL})")
@@ -12,7 +12,7 @@ def llm(client: genai.Client, input_content: str, verbose: bool = False) -> str:
             model=LLM_MODEL, 
             contents=input_content,
             config=types.GenerateContentConfig(
-                system_instruction=LLM_PROMPT
+                system_instruction=prompt
             ),
         )
 
