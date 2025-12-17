@@ -63,39 +63,6 @@ Key techniques for natural speech
 
     By following these guidelines, you can create text-to-audio scripts that sound natural, engaging, and human-like. Remember that practice and experimentation are key to mastering this skill.
 
-Chirp 3: HD SSML support
-
-Preview
-
-This product or feature is subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the Service Specific Terms. Pre-GA products and features are available "as is" and might have limited support. For more information, see the launch stage descriptions.
-
-Speech Synthesis Markup Language (SSML) tags give you more control over how text is converted into speech. By using SSML, you can specify pronunciations, paragraphs, control and influence the overall structure of the input text for more natural-sounding audio.
-Supported SSML elements
-
-Chirp 3: HD voices support a subset of the available SSML tags, which are described here. Any tags that are not on this list will be ignored during the synthesis process.
-
-    <speak>: The root element of the SSML text.
-    <say-as>: Lets you provide hints about how to pronounce the contained text. Note that interpret-as="expletive" or interpret-as="bleep" are not supported.
-    <p>: Represents a paragraph.
-    <s>: Represents a sentence.
-    <phoneme>: Provides a phonetic pronunciation for the contained text.
-    <sub>: Pronounces the alias value instead of the element's contained text.
-
-Sample SynthesizeSpeechRequest using SSML:
-
-{
-  "audio_config": {
-    "audio_encoding": "LINEAR16",
-  },
-  "input": {
-    "ssml": "<speak>Here are <say-as interpret-as=\"characters\">SSML</say-as> samples. I can also substitute phrases, like the <sub alias=\"World Wide Web Consortium\">W3C</sub>. Hi,<phoneme alphabet=\"ipa\" ph=\"ˌmænɪˈtoʊbə\">manitoba<phoneme>! Finally, I can speak a paragraph with two sentences. <p><s>This is sentence one.</s><s>This is sentence two.</s></p></speak>",
-  },
-  "voice": {
-    "language_code": "en-US",
-    "name": "en-us-Chirp3-HD-Leda",
-  }
-}
-
 Chirp 3: HD voice controls
 
 Preview
@@ -117,17 +84,12 @@ The AI model might occasionally disregard the pause tags, especially if they are
 
 Pause control audio samples:
 Markup input 	Output
-"Let me take a look, yes, I see it." 	Your browser doesn't support the audio element.
-"Let me take a look, [pause long] yes, I see it." 	Your browser doesn't support the audio element.
+"Let me take a look, yes, I see it." 	
+"Let me take a look, [pause long] yes, I see it."
 
 Custom pronunciations
 
 You can specify custom pronunciations using IPA or X-SAMPA phonetic representations for words within the input text. Be sure to use language-appropriate phonemes for accurate rendering. You can learn more about phoneme override in our phoneme documentation.
-
-Custom pronunciations audio samples:
-Custom pronunciations applied 	Output
-None 	Your browser doesn't support the audio element.
-"dog" pronounced as ""k{t" 	Your browser doesn't support the audio element.
 
 The overridden phrases can be formatted in any way, including using symbols. For example, in case of potential context-based ambiguity in phrase matching (which is common in languages like Chinese and Japanese) or sentences where one word might be pronounced in different ways, the phrase can be formatted to remove ambiguity. For example, to avoid accidentally overriding other instances of the word read in the input, the phrase "read" could be formatted as "read1", "[read]", or "(read)" for both the input text and the overridden phrase.
 """

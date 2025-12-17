@@ -12,7 +12,7 @@ def tts_chirp(client_tts: texttospeech.TextToSpeechClient, input_content: str, s
             print(f"Setting TTS client with model ({TTS_MODEL} - {TTS_VOICE}) and sending request.")
 
         synthesis_input = texttospeech.SynthesisInput(
-            text=input_content, 
+            markup=input_content, 
             # prompt=TTS_PROMPT
         )
         
@@ -55,7 +55,7 @@ def estimate_tts_price(text: str, prompt: str, audio_content: bytes):
     seconds = len(audio) / 1000.0
 
     audio_tokens = int(seconds * 25)
-    audio_tokens_price = audio_tokens / 1_000_000 * TTS_AUDIO_TOKEN_PRICE
+    audio_tokens_price = audio_tokens / 1_000_000 * TTS_AUDIO_TOKEN_PRICE * 0
 
     text_tokens =  len(text) + len(prompt)
     text_tokens_price = text_tokens / 1_000_000 * TTS_TEXT_TOKEN_PRICE
