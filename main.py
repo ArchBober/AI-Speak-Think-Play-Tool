@@ -2,6 +2,7 @@ from google.oauth2 import service_account
 from google import genai
 from google.cloud import texttospeech
 
+import subprocess, shlex
 import sys
 import os
 
@@ -29,6 +30,11 @@ def main():
 
     api_key = os.environ.get("VERTEX_AI_API_KEY")
     secret_json_filepath = os.environ.get("SECRET_JSON_FILEPATH")
+    bucket_name = os.environ.get("BUCKET_NAME")
+
+    credentials=service_account.Credentials.from_service_account_file(
+        secret_json_filepath
+    )
 
     if "--help" in sys.argv:
         print(HELP_DESCRIPTION)
@@ -37,6 +43,8 @@ def main():
     verbose = "--verbose" in sys.argv
     prompt = "--prompt" in sys.argv
     chirp_flag = "--chirp" in sys.argv
+    no_tuning = "--no-tuning" in sys.argv
+
     args = []
     for arg in sys.argv[1:]:
         if not arg.startswith("--"):
@@ -46,6 +54,8 @@ def main():
         if len(args[0].strip()) < 1:
             print("Prompt too short. Exiting.")
             sys.exit(1)
+
+    llm_response = ""
 
     if not chirp_flag:
         if not args:
@@ -72,10 +82,8 @@ def main():
         if verbose:
             print("Initializing TTS client")
 
-        client_tts = texttospeech.TextToSpeechClient(
-            credentials=service_account.Credentials.from_service_account_file(
-                secret_json_filepath
-            )
+        client_tts = texttospeech.TextToSpeechLongAudioSynthesizeClient(
+            credentials=credentials
         )
 
         tts(client_tts, llm_response, OUTPUT_AUDIO_FILEPATH, verbose)
@@ -83,33 +91,45 @@ def main():
         if verbose:
             print("Chirp FLag")
         try:
-    # Open the file in read‑only mode ('r') and specify the encoding if needed
             with open(TTS_TEXT_FILE, 'r', encoding='utf-8') as f:
-                # Read the whole file into a single string
                 transcription = f.read()
                 if verbose:
                     print(f"Text file opened and read: {TTS_TEXT_FILE}")
 
-            if verbose:
-                print("Initializing LLM client")
+            if not no_tuning:
+                if verbose:
+                    print("Initializing LLM client")
 
-            client_llm = genai.Client(
-                vertexai=True, api_key=api_key
-            )
+                client_llm = genai.Client(
+                    vertexai=True, api_key=api_key
+                )
 
-            llm_response = llm(client_llm, transcription, verbose, LLM_CHIRP_PROMPT)
+                llm_response = llm(client_llm, transcription, verbose, LLM_CHIRP_PROMPT)
 
             if verbose:
                 print("Initializing TTS client")
 
-            client_tts = texttospeech.TextToSpeechClient(
-                credentials=service_account.Credentials.from_service_account_file(
-                    secret_json_filepath
-                )
+            client_tts = texttospeech.TextToSpeechLongAudioSynthesizeClient(
+                credentials=credentials
             )
 
-                
-            tts_chirp(client_tts, llm_response, OUTPUT_AUDIO_FILEPATH, verbose)
+            if not llm_response:
+                llm_response = transcription
+  
+            filepath = tts_chirp(client_tts, llm_response, bucket_name, credentials, OUTPUT_AUDIO_FILEPATH, verbose)
+
+            if verbose:
+                print("Running cut silence")
+
+            file_out = "tr_" + filepath
+
+            subprocess.run(
+                shlex.split(f'ffmpeg -y -i {filepath} -af silenceremove=stop_periods=-1:stop_duration=0.1:stop_threshold=-30dB {file_out}'),
+                stdout=subprocess.DEVNULL,
+                check=True)
+            
+            if verbose:
+                print(f"Done cut silence. File saved to trunc_{filepath}")
 
         except FileNotFoundError:
             print(f"The file '{file_path}' was not found. Check the path and try again.")

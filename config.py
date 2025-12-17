@@ -1,6 +1,6 @@
 from prompt_chirp_doc import prompt_chirp_doc
 
-OUTPUT_AUDIO_FILEPATH = "response.mp3"
+OUTPUT_AUDIO_FILEPATH = "response.wav"
 
 LANGUAGE="en-US"
 LANGUAGE_LVL = "B1"
@@ -30,9 +30,11 @@ TTS_AUDIO_TOKEN_PRICE = 30.
 TTS_TEXT_TOKEN_PRICE = 30.
 
 
-TTS_TEXT_FILE = 'tts_prompt.txt'
+TTS_TEXT_FILE = 'tts_input_long.txt'
 
 LLM_CHIRP_PROMPT = f"""
 Your job is to generate based on this documentation transcript for natural voice that will be added for CHIRP model for generating speech (TTS). DO NOT CHANGE ANY TEXT. 
-You can only add elements that are described in documentation for more natural human voice. Only respond with updated text that you get and nothing more. Try remove all pauses so conversation is straightforward.\n
+You can only add elements that are described in documentation for more natural human voice. 
+Only respond with updated text that you get and nothing more. 
+Try not to add many pauses (or even none) so conversation is straight forward.\n
 """ + prompt_chirp_doc
